@@ -1,0 +1,42 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Smart AI Educational Platform</title>
+  <style>body{font-family:Arial;max-width:920px;margin:20px auto}section{border:1px solid #ddd;padding:12px;margin:10px 0}textarea,input{width:100%;margin:4px 0}button{margin:5px 0}</style>
+</head>
+<body>
+  <h1>Smart AI Educational Platform</h1>
+  <section>
+    <h2>Auth</h2>
+    <input id="email" placeholder="email">
+    <input id="password" placeholder="password" type="password">
+    <input id="displayName" placeholder="display name">
+    <select id="role"><option value="student">student</option><option value="parent">parent</option></select>
+    <button onclick="register()">Register</button>
+    <button onclick="login()">Login</button>
+  </section>
+  <section>
+    <h2>Generate Schedule</h2>
+    <textarea id="subjects">[{"name":"Math","difficulty":0.7},{"name":"Biology","difficulty":0.5}]</textarea>
+    <input id="hours" value="3">
+    <input id="startDate" value="2026-01-05">
+    <button onclick="generateSchedule()">Generate</button>
+  </section>
+  <section>
+    <h2>Learning Recommendation</h2>
+    <button onclick="recommend()">Fetch Recommendation</button>
+  </section>
+  <section>
+    <h2>Quiz</h2>
+    <input id="topic" value="algebra">
+    <input id="difficulty" value="0.6">
+    <input id="count" value="2">
+    <button onclick="createQuiz()">Generate Quiz</button>
+    <textarea id="answers">[1,2]</textarea>
+    <button onclick="submitQuiz()">Submit Quiz</button>
+  </section>
+  <pre id="out"></pre>
+<script src="app.js"></script>
+</body>
+</html>
