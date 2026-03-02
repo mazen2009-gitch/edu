@@ -1,39 +1,122 @@
 # Smart AI Educational Platform
 
-Production-oriented starter implementing:
-- Express.js backend with JWT auth/access+refresh tokens
-- PostgreSQL structured data (users, schedules, quizzes, XP, achievements)
-- MongoDB AI logs and analytics collections
-- Operational AI modules (onboarding analysis, adaptive scheduling, learning recommendations, quiz generation/evaluation, motivation, emotional load, parent insights)
-- Frontend connected to backend exclusively via `fetch()` and bearer token auth in memory.
+منصة تعليمية ذكية (Backend + Frontend) مع:
+- Express.js API
+- PostgreSQL للبيانات الأساسية
+- MongoDB لسجلات/تحليلات الذكاء الاصطناعي
+- JWT Auth (access + refresh)
+- AI modules تشغيلية (onboarding/schedule/recommendations/quiz/gamification/emotional/parent insights)
 
-## Run
+## 1) التشغيل السريع (جاهز للتجربة)
 
-1. Copy env:
+### المتطلبات
+- Node.js 20+
+- Docker + Docker Compose
+
+### الخطوات
+1. شغّل قواعد البيانات:
+   ```bash
+   docker compose up -d postgres mongo
+   ```
+2. أنشئ ملف البيئة:
    ```bash
    cp backend/.env.example backend/.env
    ```
-2. Start PostgreSQL and MongoDB locally.
-3. Install and run:
+3. ثبّت dependencies وشغّل السيرفر:
    ```bash
    cd backend
    npm install
    npm run start
    ```
-4. Open `http://localhost:4000`.
+4. افتح الواجهة:
+   - `http://localhost:4000`
 
-## Key Endpoints
-- `POST /auth/register`
-- `POST /auth/login`
-- `POST /auth/logout`
-- `GET /auth/me`
-- `POST /api/ai/onboarding/analyze`
-- `POST /api/ai/schedule/generate`
-- `GET /api/ai/learning/recommendations`
-- `POST /api/ai/quiz/generate`
-- `POST /api/ai/quiz/submit`
-- `GET /api/ai/parent/insights`
+> الواجهة متصلة مباشرة بالـ backend عبر `fetch()` ولا تحفظ API keys في الـ frontend.
 
-## Notes
-- OpenAI integration is optional and used securely from backend only when `OPENAI_API_KEY` is provided.
-- The adaptive feedback loop is implemented through quiz submission -> XP/streak updates -> emotional metrics -> recommendations/scheduling recalculation.
+---
+
+## 2) طريقة تجربة البرنامج (End-to-End)
+
+### أ) تجربة من الواجهة
+1. افتح `http://localhost:4000`
+2. اعمل `Register` بحساب `student`.
+3. اعمل `Login`.
+4. جرّب:
+   - Generate Schedule
+   - Fetch Recommendation
+   - Generate Quiz
+   - Submit Quiz
+
+### ب) تجربة عبر API (curl)
+
+#### 1) Register
+```bash
+curl -s -X POST http://localhost:4000/auth/register \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "email":"student1@example.com",
+    "password":"Pass12345",
+    "role":"student",
+    "displayName":"Student One"
+  }'
+```
+
+#### 2) Login
+```bash
+LOGIN=$(curl -s -X POST http://localhost:4000/auth/login \
+  -H 'Content-Type: application/json' \
+  -d '{"email":"student1@example.com","password":"Pass12345"}')
+TOKEN=$(echo "$LOGIN" | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>console.log(JSON.parse(d).accessToken))")
+echo "$TOKEN"
+```
+
+#### 3) Generate schedule
+```bash
+curl -s -X POST http://localhost:4000/api/ai/schedule/generate \
+  -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "subjects":[{"name":"Math","difficulty":0.7},{"name":"Biology","difficulty":0.5}],
+    "availableStudyHours":3,
+    "startDate":"2026-01-05"
+  }'
+```
+
+#### 4) Generate quiz
+```bash
+QUIZ=$(curl -s -X POST http://localhost:4000/api/ai/quiz/generate \
+  -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"topicId":"algebra","difficulty":0.6,"numberOfQuestions":2}')
+QID=$(echo "$QUIZ" | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>console.log(JSON.parse(d).quizId))")
+echo "$QID"
+```
+
+#### 5) Submit quiz
+```bash
+curl -s -X POST http://localhost:4000/api/ai/quiz/submit \
+  -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d "{\"quizId\":$QID,\"answers\":[1,2]}"
+```
+
+#### 6) Learning recommendations
+```bash
+curl -s http://localhost:4000/api/ai/learning/recommendations \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+---
+
+## 3) Environment variables
+انسخي من `backend/.env.example` وعدّلي القيم حسب بيئتك:
+- `POSTGRES_URL`
+- `MONGODB_URL`
+- `JWT_ACCESS_SECRET`
+- `JWT_REFRESH_SECRET`
+- `OPENAI_API_KEY` (اختياري)
+
+## 4) ملاحظات نشر Production
+- فعّلي HTTPS خلف reverse proxy (Nginx/Caddy).
+- استخدمي managed Postgres/Mongo.
+- أضيفي CI/CD + tests + rate limiting + monitoring قبل go-live.
